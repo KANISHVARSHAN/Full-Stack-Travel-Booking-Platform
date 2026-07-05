@@ -145,24 +145,4 @@ http://localhost:5000
 | POST | /api/auth/login | Login a user |
 | GET | /api/health | Server health check |
 
-## Git Upload Notes
 
-Commit the source code, configuration, and documentation files only:
-
-- `client/`
-- `server/`
-- `package.json`
-- `package-lock.json`
-- `README.md`
-- `.gitignore`
-- `.env.example`
-
-Do not commit:
-
-- `node_modules/`
-- `.env`
-- any secrets, passwords, or private API keys
-
-## License
-
-Add a license file if you want to publish this project publicly.
