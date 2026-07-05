@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <title>Listing — VoyageIQ</title>
+  <link rel="stylesheet" href="/assets/css/main.css"/>
+</head>
+<body>
+
+<header class="header">
+  <div class="container">
+    <div class="header-inner">
+      <a href="/" class="logo">Voyage<span>IQ</span></a>
+      <ul class="nav-links">
+        <li><a href="/">Search</a></li>
+        <li><a href="/dashboard.html">My Bookings</a></li>
+        <li><span id="navAuth"></span></li>
+      </ul>
+    </div>
+  </div>
+</header>
+
+<div class="listing-detail-top">
+  <div class="container">
+    <a href="/" class="back-link">← Back to search</a>
+
+    <div class="listing-detail-header">
+      <div class="listing-meta-row" id="metaRow"></div>
+      <h1 id="title">Loading…</h1>
+      <div class="listing-meta-row" id="metaRow2">
+        <span id="ratingMeta"></span>
+        <span id="locationMeta"></span>
+        <span id="cancelMeta"></span>
+      </div>
+    </div>
+
+    <div class="photo-grid">
+      <div class="photo-main"><img id="photo1" src="https://picsum.photos/seed/a/900/500" alt="Main photo"/></div>
+      <div class="photo-sub">
+        <img id="photo2" src="https://picsum.photos/seed/b/450/250" alt="Photo 2"/>
+        <img id="photo3" src="https://picsum.photos/seed/c/450/250" alt="Photo 3"/>
+      </div>
+    </div>
+  </div>
+</div>
+
+<main class="container">
+  <div class="listing-content-grid">
+
+    <!-- ── Left column ── -->
+    <div>
+      <div class="listing-section">
+        <h3>About this property</h3>
+        <p id="about">—</p>
+      </div>
+
+      <div class="listing-section">
+        <h3>Amenities</h3>
+        <div class="amenities-grid" id="amenities">
+          <span class="amenity-tag">📶 Free Wi-Fi</span>
+          <span class="amenity-tag">🅿️ Free parking</span>
+          <span class="amenity-tag">🍳 Breakfast included</span>
+          <span class="amenity-tag">❄️ Air conditioning</span>
+          <span class="amenity-tag">🏊 Pool</span>
+          <span class="amenity-tag">🧺 Laundry</span>
+        </div>
+      </div>
+
+      <div class="listing-section">
+        <h3>Price breakdown — full transparency</h3>
+        <div class="price-breakdown" style="border-top:none;padding-top:0;margin-top:0">
+          <div class="pb-row"><span>Base rate (7 nights)</span><span id="pb-base">—</span></div>
+          <div class="pb-row"><span>Taxes (12%)</span><span id="pb-tax">—</span></div>
+          <div class="pb-row"><span>Service fee (8%)</span><span id="pb-fee">—</span></div>
+          <div class="pb-row total"><span>Total</span><span id="pb-total">—</span></div>
+        </div>
+      </div>
+
+      <div class="listing-section">
+        <h3>Guest reviews</h3>
+        <div id="reviewsContainer"></div>
+      </div>
+    </div>
+
+    <!-- ── Right column: booking card ── -->
+    <div>
+      <div class="booking-card">
+        <div class="booking-card-price" id="bc-price">—</div>
+        <div class="booking-card-rating" id="bc-rating"></div>
+
+        <div class="booking-fields-wrap">
+          <div class="b-field">
+            <label>Check-in</label>
+            <input type="date" id="bc-checkin"/>
+          </div>
+          <div class="b-field">
+            <label>Check-out</label>
+            <input type="date" id="bc-checkout"/>
+          </div>
+          <div class="b-field">
+            <label>Guests</label>
+            <select id="bc-guests">
+              <option value="1">1 guest</option>
+              <option value="2" selected>2 guests</option>
+              <option value="3">3 guests</option>
+              <option value="4">4 guests</option>
+              <option value="5">5+ guests</option>
+            </select>
+          </div>
+        </div>
+
+        <button class="btn-book" id="bookNowBtn">Reserve — no charge yet</button>
+
+        <div class="price-breakdown">
+          <div class="pb-row"><span id="bk-nights-label">7 nights × rate</span><span id="bk-base">—</span></div>
+          <div class="pb-row"><span>Taxes (12%)</span><span id="bk-tax">—</span></div>
+          <div class="pb-row"><span>Service fee (8%)</span><span id="bk-fee">—</span></div>
+          <div class="pb-row total"><span>Total</span><span id="bk-total">—</span></div>
+        </div>
+        <p class="no-charge">You won't be charged yet — confirm on the next page</p>
+      </div>
+
+      <div class="alert alert-info alert-spacing">
+        ⚖️ <strong>Dispute guarantee:</strong> If your stay doesn't match the listing, open a case within 24 hrs — resolved in 72 hrs or full refund.
+      </div>
+    </div>
+
+  </div>
+</main>
+
+<footer class="footer">
+  <div class="container">
+    <div class="footer-inner">
+      <div class="footer-brand">Voyage<span>IQ</span></div>
+      <div class="footer-links">
+        <a href="#">About</a>
+        <a href="#">Trust &amp; Safety</a>
+        <a href="#">Dispute Center</a>
+      </div>
+      <div>© 2026 VoyageIQ</div>
+    </div>
+  </div>
+</footer>
+
+<div class="toast" id="toast"></div>
+<script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+<script src="/assets/js/listing.js"></script>
+</body>
+</html>

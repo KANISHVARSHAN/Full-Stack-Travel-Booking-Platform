@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <title>Sign In — VoyageIQ</title>
+  <link rel="stylesheet" href="/assets/css/main.css"/>
+</head>
+<body>
+<header class="header">
+  <div class="container">
+    <div class="header-inner">
+      <a href="/" class="logo">Voyage<span>IQ</span></a>
+    </div>
+  </div>
+</header>
+
+<main class="container">
+  <div style="max-width:420px;margin:60px auto">
+    <div class="booking-form-card">
+      <h2 style="font-family:var(--font-d);font-size:26px;margin-bottom:6px">Welcome back</h2>
+      <p style="color:var(--text-3);font-size:14px;margin-bottom:24px">Sign in to manage your bookings</p>
+
+      <div class="form-group" style="margin-bottom:14px">
+        <label>Email address</label>
+        <input id="email" type="email" placeholder="jane@example.com"/>
+      </div>
+      <div class="form-group" style="margin-bottom:20px">
+        <label>Password</label>
+        <input id="password" type="password" placeholder="Your password"/>
+      </div>
+
+      <div style="text-align:right;margin-top:-10px;margin-bottom:16px"><a href="/forgot-password.html" style="font-size:13px;color:var(--primary-light);font-weight:500">Forgot password?</a></div>
+      <div id="loginMsg"></div>
+
+      <button class="btn-book" id="loginBtn" onclick="doLogin()" style="margin-top:4px">Sign in</button>
+
+      <p style="text-align:center;margin-top:18px;font-size:14px;color:var(--text-3)">
+        New to VoyageIQ? <a href="/signup.html" style="color:var(--primary-light);font-weight:500">Create an account</a>
+      </p>
+    </div>
+  </div>
+</main>
+
+<footer class="footer">
+  <div class="container">
+    <div class="footer-inner">
+      <div class="footer-brand">Voyage<span>IQ</span></div>
+      <div>© 2026 VoyageIQ</div>
+    </div>
+  </div>
+</footer>
+
+<script>
+function doLogin() {
+  var email    = document.getElementById('email').value.trim();
+  var password = document.getElementById('password').value;
+  var btn      = document.getElementById('loginBtn');
+  var msg      = document.getElementById('loginMsg');
+
+  if (!email || !password) {
+    msg.innerHTML = '<div class="alert alert-danger">Please fill in all fields.</div>';
+    return;
+  }
+
+  btn.disabled = true; btn.textContent = 'Signing in…';
+  msg.innerHTML = '';
+
+  fetch('/api/auth/login', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ email: email, password: password })
+  })
+  .then(function(r){ return r.json(); })
+  .then(function(data) {
+    if (data.error) {
+      var link = data.error === 'User not found' ?
+        ' <a href="/signup.html" style="font-weight:600">Sign up here</a>' : '';
+      msg.innerHTML = '<div class="alert alert-danger">⚠️ ' + data.error + link + '</div>';
+      btn.disabled = false; btn.textContent = 'Sign in';
+      return;
+    }
+    localStorage.setItem('token', data.token);
+    localStorage.setItem('user', JSON.stringify(data.user));
+    /* redirect back to where they came from, or home */
+    var redirect = sessionStorage.getItem('loginRedirect') || '/';
+    sessionStorage.removeItem('loginRedirect');
+    window.location.href = redirect;
+  })
+  .catch(function() {
+    msg.innerHTML = '<div class="alert alert-danger">⚠️ Network error — is the server running?</div>';
+    btn.disabled = false; btn.textContent = 'Sign in';
+  });
+}
+
+document.addEventListener('keypress', function(e){ if(e.key==='Enter') doLogin(); });
+/* Already logged in? */
+if (localStorage.getItem('token')) window.location.href = '/';
+</script>
+</body>
+</html>

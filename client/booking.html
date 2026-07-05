@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <title>Book Your Stay — VoyageIQ</title>
+  <link rel="stylesheet" href="/assets/css/main.css"/>
+</head>
+<body>
+<header class="header">
+  <div class="container">
+    <div class="header-inner">
+      <a href="/" class="logo">Voyage<span>IQ</span></a>
+      <ul class="nav-links">
+        <li><a href="/">Search</a></li>
+        <li><a href="/dashboard.html">My Bookings</a></li>
+        <li id="authArea">
+          <script>
+            var _t=localStorage.getItem('token'),_u=null;
+            try{_u=JSON.parse(localStorage.getItem('user'));}catch(e){}
+            document.write(_t&&_u?'<span style="font-size:14px;color:var(--text-2);font-weight:500">Hi, '+(_u.name||'')+'</span>':'<a href="/login.html" class="nav-btn">Sign In</a>');
+          </script>
+        </li>
+      </ul>
+    </div>
+  </div>
+</header>
+
+<main class="container">
+  <a href="javascript:history.back()" class="back-link" style="margin-top:20px;display:inline-flex">← Back to listing</a>
+
+  <div class="booking-page-grid">
+
+    <!-- Form -->
+    <div class="booking-form-card">
+      <div id="userArea"></div>
+
+      <!-- Step 1: form -->
+      <div id="step1">
+        <h2>Your details</h2>
+        <div class="form-row">
+          <div class="form-group">
+            <label>First name *</label>
+            <input id="firstName" type="text" placeholder="Jane"/>
+          </div>
+          <div class="form-group">
+            <label>Last name *</label>
+            <input id="lastName" type="text" placeholder="Smith"/>
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label>Email address *</label>
+            <input id="email" type="email" placeholder="jane@example.com"/>
+          </div>
+          <div class="form-group">
+            <label>Phone number</label>
+            <input id="phone" type="tel" placeholder="+1 555 0100"/>
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label>Check-in date *</label>
+            <input id="checkin" type="date"/>
+          </div>
+          <div class="form-group">
+            <label>Check-out date *</label>
+            <input id="checkout" type="date"/>
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label>Number of guests</label>
+            <select id="guests">
+              <option value="1">1 guest</option>
+              <option value="2" selected>2 guests</option>
+              <option value="3">3 guests</option>
+              <option value="4">4 guests</option>
+              <option value="5">5+ guests</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Special requests (optional)</label>
+            <input id="requests" type="text" placeholder="e.g. high floor, cot needed"/>
+          </div>
+        </div>
+
+        <div class="alert alert-info">
+          ✅ <strong>No payment taken now.</strong> Your booking is confirmed immediately. Card charged only at check-in.
+        </div>
+
+        <button class="btn-book" id="confirmBookingBtn" onclick="confirmBooking()" style="margin-top:16px">
+          Confirm booking
+        </button>
+      </div>
+
+      <!-- Step 2: success -->
+      <div id="bookingSuccess" style="display:none;text-align:center;padding:32px 0">
+        <div style="font-size:52px;margin-bottom:16px">🎉</div>
+        <h2 style="font-family:var(--font-d);margin-bottom:10px">Booking confirmed!</h2>
+        <p style="color:var(--text-2);margin-bottom:20px">A confirmation has been sent to your email. Your card will only be charged at check-in.</p>
+        <div class="alert alert-success" style="display:inline-block;font-weight:600;font-size:15px">
+          🎫 Confirmation: <span id="confirmCode"></span>
+        </div>
+        <br/><br/>
+        <a href="/dashboard.html" class="btn-book" style="display:inline-block;width:auto;padding:12px 28px;text-decoration:none">View my bookings →</a>
+        <br/><br/>
+        <a href="/" style="color:var(--primary-light);font-size:14px">← Search more stays</a>
+      </div>
+
+      <div id="formMessage" style="margin-top:12px"></div>
+    </div>
+
+    <!-- Summary sidebar -->
+    <div class="booking-summary-card">
+      <img class="summary-prop-img" id="summaryImg" src="https://picsum.photos/seed/sakura/600/300" alt="Property"/>
+      <div class="summary-prop-name" id="summaryName">Loading…</div>
+      <div class="summary-prop-loc" id="summaryLoc"></div>
+
+      <div class="summary-dates">
+        <div class="sd-cell">
+          <label>Check-in</label>
+          <span id="sumCheckin">—</span>
+        </div>
+        <div class="sd-cell">
+          <label>Check-out</label>
+          <span id="sumCheckout">—</span>
+        </div>
+      </div>
+
+      <div class="price-breakdown" style="border-top:none;padding-top:0;margin-top:0">
+        <div class="pb-row"><span id="sumNightsLabel">— nights</span><span id="sumBase">—</span></div>
+        <div class="pb-row"><span>Taxes (12%)</span><span id="sumTax">—</span></div>
+        <div class="pb-row"><span>Service fee (8%)</span><span id="sumFee">—</span></div>
+        <div class="pb-row total"><span>Total (inc. all fees)</span><span id="sumTotal">—</span></div>
+      </div>
+      <p class="no-charge">No charge until check-in</p>
+
+      <div class="alert alert-info" style="margin-top:14px;font-size:12px">
+        ⚖️ <strong>Dispute guarantee:</strong> If your stay doesn't match the listing, open a case within 24 hrs — resolved in 72 hrs or full refund.
+      </div>
+    </div>
+
+  </div>
+</main>
+
+<footer class="footer">
+  <div class="container">
+    <div class="footer-inner">
+      <div class="footer-brand">Voyage<span>IQ</span></div>
+      <div class="footer-links">
+        <a href="#">Trust &amp; Safety</a>
+        <a href="#">Dispute Center</a>
+      </div>
+      <div>© 2026 VoyageIQ</div>
+    </div>
+  </div>
+</footer>
+<div class="toast" id="toast"></div>
+<script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+<script src="/assets/js/booking.js"></script>
+</body>
+</html>

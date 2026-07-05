@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <title>My Bookings — VoyageIQ</title>
+  <link rel="stylesheet" href="/assets/css/main.css"/>
+  <link rel="stylesheet" href="/assets/css/explore.css"/>
+  <style>
+    .tabs-row{display:flex;gap:10px;margin-bottom:24px;flex-wrap:wrap}
+    .dash-tab{padding:9px 22px;border:1.5px solid var(--border-strong);border-radius:24px;font-size:13px;font-weight:600;color:var(--text-2);background:var(--surface);cursor:pointer;transition:all var(--tr)}
+    .dash-tab.active{background:var(--primary);color:#fff;border-color:var(--primary)}
+    .booking-row{background:var(--surface);border:1px solid var(--border);border-radius:var(--r-md);padding:20px;margin-bottom:14px;display:flex;gap:16px;align-items:flex-start;flex-wrap:wrap;animation:cardIn .3s ease both}
+    .booking-row img{width:110px;height:82px;object-fit:cover;border-radius:var(--r-sm);flex-shrink:0}
+    .booking-meta{flex:1;min-width:200px}
+    .booking-name{font-size:16px;font-weight:700;color:var(--text-1);margin-bottom:6px}
+    .booking-detail{font-size:13px;color:var(--text-2);display:flex;gap:18px;flex-wrap:wrap;margin-top:8px}
+    .status-badge{font-size:11px;font-weight:700;padding:3px 10px;border-radius:20px}
+    .s-confirmed{background:#e3f5ec;color:#059669}
+    .s-pending{background:#fef3dc;color:#d97706}
+    .s-cancelled{background:#fce8e8;color:#dc2626}
+    .s-completed{background:#e6f1fb;color:#0e4f8c}
+    .travel-icon{width:60px;height:60px;border-radius:var(--r-md);background:linear-gradient(135deg,var(--primary),var(--primary-light));display:flex;align-items:center;justify-content:center;font-size:28px;flex-shrink:0}
+    .dash-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:28px;flex-wrap:wrap;gap:12px}
+    .dash-stats{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:12px;margin-bottom:28px}
+    .stat-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--r-md);padding:16px 20px;text-align:center}
+    .stat-num{font-size:28px;font-weight:700;color:var(--primary-light)}
+    .stat-label{font-size:12px;color:var(--text-3);margin-top:4px}
+  </style>
+</head>
+<body>
+
+<header class="header">
+  <div class="container">
+    <div class="header-inner">
+      <a href="/" class="logo">Voyage<span>IQ</span></a>
+      <ul class="nav-links">
+        <li><a href="/">🌍 Explore</a></li>
+        <li><a href="/travel.html">🚌 Travel</a></li>
+        <li><a href="/dashboard.html" style="color:var(--primary-light);font-weight:700">📋 My Bookings</a></li>
+        <li><span id="userArea"></span></li>
+      </ul>
+    </div>
+  </div>
+</header>
+
+<main class="container" style="margin-top:36px;margin-bottom:60px">
+
+  <!-- NOT LOGGED IN -->
+  <div id="authGate" style="display:none">
+    <div class="empty-state" style="border:1px solid var(--border);border-radius:var(--r-lg);background:var(--surface);padding:60px 40px">
+      <div class="icon">🔐</div>
+      <h3>Sign in to view your bookings</h3>
+      <p style="margin-bottom:20px">Create an account or sign in to manage your travel plans.</p>
+      <a href="/login.html" class="btn-primary" style="text-decoration:none;display:inline-block">Sign in →</a>
+      &nbsp;
+      <a href="/signup.html" class="btn-secondary" style="text-decoration:none;display:inline-block">Create account</a>
+    </div>
+  </div>
+
+  <!-- LOGGED IN -->
+  <div id="dashContent" style="display:none">
+    <div class="dash-header">
+      <div>
+        <h1 style="font-family:var(--font-d);font-size:28px;font-weight:700;color:var(--text-1)">My Bookings</h1>
+        <p id="welcomeMsg" style="font-size:14px;color:var(--text-3);margin-top:4px"></p>
+      </div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap">
+        <a href="/" class="btn-secondary" style="text-decoration:none;font-size:13px">+ Book a Stay</a>
+        <a href="/travel.html" class="btn-primary" style="text-decoration:none;font-size:13px">+ Book Transport</a>
+      </div>
+    </div>
+
+    <!-- Stats -->
+    <div class="dash-stats">
+      <div class="stat-card"><div class="stat-num" id="statHotels">0</div><div class="stat-label">🏨 Hotel Bookings</div></div>
+      <div class="stat-card"><div class="stat-num" id="statTravel">0</div><div class="stat-label">✈️ Travel Tickets</div></div>
+      <div class="stat-card"><div class="stat-num" id="statTotal">$0</div><div class="stat-label">💰 Total Spent</div></div>
+    </div>
+
+    <!-- Tabs -->
+    <div class="tabs-row">
+      <button class="dash-tab active" data-tab="hotels">🏨 Hotel Bookings</button>
+      <button class="dash-tab" data-tab="travel">✈️ Travel Tickets</button>
+    </div>
+
+    <!-- Hotel Bookings -->
+    <div id="tabHotels">
+      <div id="hotelList"></div>
+    </div>
+
+    <!-- Travel Tickets -->
+    <div id="tabTravel" style="display:none">
+      <div id="travelList"></div>
+    </div>
+  </div>
+</main>
+
+<footer class="footer">
+  <div class="container">
+    <div class="footer-inner">
+      <div class="footer-brand">Voyage<span>IQ</span></div>
+      <div class="footer-links">
+        <a href="/">Home</a><a href="/travel.html">Travel</a><a href="#">Dispute Center</a>
+      </div>
+      <div>© 2026 VoyageIQ · Travel with confidence</div>
+    </div>
+  </div>
+</footer>
+
+<script>
+var token = localStorage.getItem('token');
+var user  = null;
+try { user = JSON.parse(localStorage.getItem('user')); } catch(e){}
+
+// Auth nav
+if(token && user){
+  document.getElementById('userArea').innerHTML =
+    '<span style="font-size:13px;color:var(--text-2);font-weight:500">Hi, '+(user.name||'traveller')+'</span>'+
+    '<button onclick="doLogout()" style="margin-left:10px;padding:5px 12px;background:transparent;border:1.5px solid var(--border-strong);border-radius:var(--r-xs);font-size:12px;cursor:pointer;color:var(--text-2)">Log out</button>';
+} else {
+  document.getElementById('userArea').innerHTML='<a href="/login.html" class="nav-btn">Sign In</a>';
+}
+
+function doLogout(){
+  localStorage.removeItem('token'); localStorage.removeItem('user');
+  window.location.href='/';
+}
+
+function fmtDate(iso){
+  if(!iso) return '—';
+  return new Date(iso).toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'});
+}
+
+function statusBadge(s){
+  var cls={confirmed:'s-confirmed',pending:'s-pending',cancelled:'s-cancelled',completed:'s-completed'}[s]||'s-pending';
+  return '<span class="status-badge '+cls+'">'+(s||'pending')+'</span>';
+}
+
+if(!token||!user){
+  document.getElementById('authGate').style.display='block';
+} else {
+  document.getElementById('dashContent').style.display='block';
+  document.getElementById('welcomeMsg').textContent='Welcome back, '+(user.name||user.email)+' 👋';
+  loadData();
+}
+
+function loadData(){
+  // Hotel bookings from API
+  fetch('/api/bookings/my',{headers:{'Authorization':'Bearer '+token}})
+  .then(function(r){return r.json();})
+  .then(function(data){
+    var bookings=data.bookings||[];
+    document.getElementById('statHotels').textContent=bookings.length;
+    renderHotelBookings(bookings);
+    var total=bookings.reduce(function(s,b){return s+((b.pricing&&b.pricing.total)||0);},0);
+    // will add travel total after
+    window._hotelTotal=total;
+    updateTotalSpent();
+  })
+  .catch(function(){renderHotelBookings([]);});
+
+  // Travel bookings from API
+  fetch('/api/travel/my',{headers:{'Authorization':'Bearer '+token}})
+  .then(function(r){return r.json();})
+  .then(function(data){
+    var bookings=data.bookings||[];
+    // Also check localStorage for offline bookings
+    var local=[];
+    try{local=JSON.parse(localStorage.getItem('viq_travel_bookings'))||[];}catch(e){}
+    // Merge: if ref exists in API, don't double
+    var apiRefs=bookings.map(function(b){return b.refCode;});
+    local.forEach(function(lb){
+      if(!apiRefs.includes(lb.ref)) bookings.unshift({
+        transportType:lb.type, from:lb.from, to:lb.to, date:lb.date,
+        seats:lb.seats, price:lb.total, passengers:lb.passengers, refCode:lb.ref, status:'confirmed'
+      });
+    });
+    document.getElementById('statTravel').textContent=bookings.length;
+    renderTravelBookings(bookings);
+    var total=bookings.reduce(function(s,b){return s+(b.price||0);},0);
+    window._travelTotal=total;
+    updateTotalSpent();
+  })
+  .catch(function(){
+    // Fallback: localStorage only
+    var local=[];
+    try{local=JSON.parse(localStorage.getItem('viq_travel_bookings'))||[];}catch(e){}
+    document.getElementById('statTravel').textContent=local.length;
+    renderTravelBookings(local.map(function(lb){
+      return{transportType:lb.type,from:lb.from,to:lb.to,date:lb.date,
+        seats:lb.seats,price:lb.total,passengers:lb.passengers,refCode:lb.ref,status:'confirmed'};
+    }));
+    window._travelTotal=local.reduce(function(s,b){return s+(b.total||0);},0);
+    updateTotalSpent();
+  });
+}
+
+function updateTotalSpent(){
+  var total=((window._hotelTotal||0)+(window._travelTotal||0));
+  document.getElementById('statTotal').textContent='$'+Math.round(total);
+}
+
+function renderHotelBookings(bookings){
+  var el=document.getElementById('hotelList');
+  if(!bookings.length){
+    el.innerHTML='<div class="empty-state" style="border:1px solid var(--border);border-radius:var(--r-md);background:var(--surface);padding:40px">'+
+      '<div class="icon">🏨</div><h3>No hotel bookings yet</h3>'+
+      '<p style="margin-bottom:16px">Explore countries and book your perfect stay.</p>'+
+      '<a href="/" class="btn-primary" style="text-decoration:none;display:inline-block">Browse Stays →</a></div>';
+    return;
+  }
+  el.innerHTML=bookings.map(function(b){
+    var propName=(b.listing&&(b.listing.name||b.listing.title))||'Hotel Booking';
+    var propLoc=(b.listing&&(typeof b.listing.location==='string'?b.listing.location:(b.listing.location&&b.listing.location.city)||''))||'';
+    var img=(b.listing&&b.listing.images&&b.listing.images[0])||(b.listing&&b.listing.image)||'https://picsum.photos/seed/bk'+Math.random()+'/300/200';
+    var nights=b.checkin&&b.checkout?Math.round((new Date(b.checkout)-new Date(b.checkin))/86400000):'—';
+    var total=(b.pricing&&b.pricing.total)?'$'+b.pricing.total:'—';
+    return '<div class="booking-row">'+
+      '<img src="'+img+'" alt="'+propName+'"/>'+
+      '<div class="booking-meta">'+
+        '<div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">'+
+          '<div class="booking-name">'+propName+'</div>'+statusBadge(b.status)+
+        '</div>'+
+        (propLoc?'<div style="font-size:13px;color:var(--text-3)">📍 '+propLoc+'</div>':'')+
+        '<div class="booking-detail">'+
+          '<span>📅 Check-in: <strong>'+fmtDate(b.checkin)+'</strong></span>'+
+          '<span>📅 Check-out: <strong>'+fmtDate(b.checkout)+'</strong></span>'+
+          '<span>👤 <strong>'+(b.guests||2)+' guests</strong></span>'+
+          (total!=='—'?'<span>💰 <strong>'+total+'</strong></span>':'')+
+          (nights!=='—'?'<span>🌙 <strong>'+nights+' nights</strong></span>':'')+
+        '</div>'+
+      '</div>'+
+    '</div>';
+  }).join('');
+}
+
+function renderTravelBookings(bookings){
+  var el=document.getElementById('travelList');
+  if(!bookings.length){
+    el.innerHTML='<div class="empty-state" style="border:1px solid var(--border);border-radius:var(--r-md);background:var(--surface);padding:40px">'+
+      '<div class="icon">✈️</div><h3>No travel tickets yet</h3>'+
+      '<p style="margin-bottom:16px">Book a bus, train or flight with our Travel System.</p>'+
+      '<a href="/travel.html" class="btn-primary" style="text-decoration:none;display:inline-block">Book Transport →</a></div>';
+    return;
+  }
+  var icons={bus:'🚌',train:'🚆',flight:'✈️'};
+  el.innerHTML=bookings.map(function(b){
+    var icon=icons[b.transportType]||'🎫';
+    return '<div class="booking-row">'+
+      '<div class="travel-icon">'+icon+'</div>'+
+      '<div class="booking-meta">'+
+        '<div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:6px">'+
+          '<div class="booking-name">'+icon+' '+capitalise(b.transportType||'ticket')+'</div>'+
+          statusBadge(b.status||'confirmed')+
+        '</div>'+
+        '<div style="font-size:14px;font-weight:600;color:var(--primary-light);margin-bottom:6px">'+
+          (b.from||'—')+' → '+(b.to||'—')+
+        '</div>'+
+        '<div class="booking-detail">'+
+          '<span>📅 <strong>'+(b.date?fmtDate(b.date):'—')+'</strong></span>'+
+          (b.seats&&b.seats.length?'<span>💺 Seats: <strong>'+(Array.isArray(b.seats)?b.seats.join(', '):b.seats)+'</strong></span>':'')+
+          (b.passengers?'<span>👤 <strong>'+b.passengers+' pax</strong></span>':'')+
+          (b.price?'<span>💰 <strong>$'+Math.round(b.price)+'</strong></span>':'')+
+          (b.refCode?'<span>🔖 <strong>'+b.refCode+'</strong></span>':'')+
+        '</div>'+
+      '</div>'+
+    '</div>';
+  }).join('');
+}
+
+function capitalise(s){ return s.charAt(0).toUpperCase()+s.slice(1); }
+
+// Tab switching
+document.querySelectorAll('.dash-tab').forEach(function(btn){
+  btn.addEventListener('click',function(){
+    document.querySelectorAll('.dash-tab').forEach(function(b){b.classList.remove('active');});
+    btn.classList.add('active');
+    var tab=btn.dataset.tab;
+    document.getElementById('tabHotels').style.display=tab==='hotels'?'block':'none';
+    document.getElementById('tabTravel').style.display=tab==='travel'?'block':'none';
+  });
+});
+</script>
+</body>
+</html>

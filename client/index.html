@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <title>VoyageIQ — Discover the World, Transparently</title>
+  <link rel="stylesheet" href="/assets/css/main.css"/>
+  <link rel="stylesheet" href="/assets/css/explore.css"/>
+</head>
+<body>
+
+<header class="header">
+  <div class="container">
+    <div class="header-inner">
+      <a href="/" class="logo">Voyage<span>IQ</span></a>
+      <ul class="nav-links" id="navLinks">
+        <li><a href="/">🌍 Explore</a></li>
+        <li><a href="/travel.html">🚌 Travel</a></li>
+        <li><a href="/bus-features.html">🎯 Bus Features</a></li><li><a href="/dashboard.html">📋 My Bookings</a></li><li><a href="/admin.html">⚙️ Admin</a></li>
+        <li><span id="userArea"></span></li>
+      </ul>
+      <button class="hamburger" id="hamburger">☰</button>
+    </div>
+  </div>
+</header>
+
+<section class="hero">
+  <div class="container">
+    <p class="hero-eyebrow">✦ Verified Stays &nbsp;·&nbsp; Full Price Transparency &nbsp;·&nbsp; Real Human Support</p>
+    <h1>Explore the World.<br><em>One Country at a Time.</em></h1>
+    <p>Pick a country, discover its iconic places, then book your perfect stay.</p>
+    <div class="hero-steps">
+      <div class="step active" id="stepIndicator1"><span>1</span> Choose Country</div>
+      <div class="step-arrow">→</div>
+      <div class="step" id="stepIndicator2"><span>2</span> Explore Places</div>
+      <div class="step-arrow">→</div>
+      <div class="step" id="stepIndicator3"><span>3</span> Book Stay</div>
+    </div>
+  </div>
+</section>
+
+<main class="container explore-main">
+
+  <!-- STEP 1: COUNTRY SELECTION -->
+  <div id="step1Section">
+    <div class="section-label">🌍 Where do you want to go?</div>
+    <div class="countries-grid" id="countriesGrid"></div>
+  </div>
+
+  <!-- STEP 2: PLACES / FOOD / MALLS -->
+  <div id="step2Section" class="hidden">
+    <div class="breadcrumb">
+      <button class="back-btn" id="backToCountries">← All Countries</button>
+      <span class="bc-sep">›</span>
+      <span id="bcCountry"></span>
+    </div>
+
+    <div class="trip-planner-banner" id="tripPlannerBanner">
+      <div class="tp-content">
+        <div class="tp-icon">🗓️</div>
+        <div class="tp-text">
+          <strong>Smart Trip Planner</strong>
+          <span>Save time &amp; money — see where to stay, visit &amp; eat in <span id="tpCountryName"></span></span>
+        </div>
+        <button class="tp-btn" id="openTripPlanner">Plan My Trip →</button>
+      </div>
+    </div>
+
+    <div class="place-tabs">
+      <button class="place-tab active" data-tab="landmarks">🏛️ Landmarks</button>
+      <button class="place-tab" data-tab="food">🍜 Food &amp; Cuisine</button>
+      <button class="place-tab" data-tab="malls">🛍️ Shopping</button>
+    </div>
+
+    <div class="places-hint">👆 Tap any card to add it to your trip. You can pick multiple places, foods &amp; malls!</div>
+    <div id="placesGrid" class="places-grid"></div>
+
+    <div class="place-selected-bar hidden" id="placeSelectedBar">
+      <div class="psb-top">
+        <span class="psb-label">📍 <strong id="psbCount">0 places selected</strong></span>
+        <div class="psb-actions">
+          <button class="psb-clear" id="clearAllSelections">✕ Clear all</button>
+          <button class="btn-primary" id="goToHotels">View Hotels →</button>
+        </div>
+      </div>
+      <div class="psb-chips" id="psbChips"></div>
+    </div>
+  </div>
+
+  <!-- STEP 3: HOTELS / STAYS -->
+  <div id="step3Section" class="hidden">
+    <div class="breadcrumb">
+      <button class="back-btn" id="backToPlaces">← Back to Places</button>
+      <span class="bc-sep">›</span>
+      <span id="bcCountry2"></span>
+      <span class="bc-sep">›</span>
+      <span id="bcPlace"></span>
+    </div>
+
+    <div class="hotels-header">
+      <h2 id="hotelsTitle">Hotels &amp; Stays</h2>
+      <div class="quick-filters">
+        <div class="field-group">
+          <label>Check-in</label>
+          <input id="checkin" type="date"/>
+        </div>
+        <div class="field-group">
+          <label>Check-out</label>
+          <input id="checkout" type="date"/>
+        </div>
+        <div class="field-group">
+          <label>Guests</label>
+          <input id="guests" type="number" min="1" max="20" value="2"/>
+        </div>
+        <div class="field-group">
+          <label>Max $/night</label>
+          <input id="maxPrice" type="number" min="0" step="10" placeholder="Any"/>
+        </div>
+        <button class="btn-search" id="searchBtn">🔍 Search</button>
+      </div>
+    </div>
+
+    <div class="filters-bar">
+      <button class="filter-chip active" data-filter="all">All stays</button>
+      <button class="filter-chip" data-filter="verified">✓ Verified</button>
+      <button class="filter-chip" data-filter="eco">🌿 Eco</button>
+      <button class="filter-chip" data-filter="hotel">Hotels</button>
+      <button class="filter-chip" data-filter="villa">Villas</button>
+      <button class="filter-chip" data-filter="hostel">Hostels</button>
+      <button class="filter-chip" data-filter="boutique_hotel">Boutique</button>
+      <span class="results-meta" id="resultsMeta"></span>
+    </div>
+
+    <div class="trust-bar">
+      <div class="trust-item"><span>✅</span> Taxes included</div>
+      <div class="trust-item"><span>🛡</span> Verified only</div>
+      <div class="trust-item"><span>⚖️</span> 72-hr disputes</div>
+      <div class="trust-item"><span>🌿</span> Eco-certified</div>
+      <div class="trust-item"><span>👤</span> Real support</div>
+    </div>
+
+    <div class="section-heading">
+      <h2 id="sectionTitle">Featured stays</h2>
+      <span class="count" id="sectionCount"></span>
+    </div>
+    <div id="resultsContainer" class="results-grid"></div>
+  </div>
+
+</main>
+
+<!-- TRIP PLANNER MODAL -->
+<div class="modal-overlay hidden" id="tripPlannerModal">
+  <div class="modal-box modal-lg">
+    <button class="modal-close" id="closeTripPlanner">✕</button>
+    <h2 class="modal-title">🗓️ Smart Trip Planner</h2>
+    <p class="modal-sub" id="tpModalCountry"></p>
+    <div id="tripPlannerContent"></div>
+  </div>
+</div>
+
+<footer class="footer">
+  <div class="container">
+    <div class="footer-inner">
+      <div class="footer-brand">Voyage<span>IQ</span></div>
+      <div class="footer-links">
+        <a href="#">About</a>
+        <a href="/travel.html">Travel System</a>
+        <a href="#">Trust &amp; Safety</a>
+        <a href="#">For Hosts</a>
+      </div>
+      <div>© 2026 VoyageIQ · Travel with confidence</div>
+    </div>
+  </div>
+</footer>
+
+<!-- CHATBOT -->
+<div class="chatbot-bubble" id="chatbotBubble" title="AI Travel Assistant">
+  <span class="cb-icon">💬</span>
+  <span class="cb-badge" id="cbBadge">1</span>
+</div>
+<div class="chatbot-window hidden" id="chatbotWindow">
+  <div class="cb-header">
+    <div class="cb-avatar">🌍</div>
+    <div>
+      <div class="cb-name">Voya — AI Travel Assistant</div>
+      <div class="cb-status">● Online</div>
+    </div>
+    <button class="cb-close" id="closeChatbot">✕</button>
+  </div>
+  <div class="cb-messages" id="cbMessages">
+    <div class="cb-msg bot">
+      <div class="cb-msg-bubble">👋 Hi! I'm <strong>Voya</strong>, your AI travel guide!<br><br>I can help you:<br>🏨 Find hotels by country<br>🍜 Discover local food &amp; places<br>✈️ Book transport (bus, train, flight)<br>💰 Plan budget-friendly trips<br><br>Where do you want to go? 🌏</div>
+    </div>
+    <div class="cb-quick-replies" id="cbQuickReplies">
+      <button class="cb-quick">🇫🇷 Explore France</button>
+      <button class="cb-quick">✈️ Book a flight</button>
+      <button class="cb-quick">💰 Budget trip tips</button>
+      <button class="cb-quick">🍜 Best food spots</button>
+    </div>
+  </div>
+  <div class="cb-input-row">
+    <input type="text" class="cb-input" id="cbInput" placeholder="Ask me anything about travel…"/>
+    <button class="cb-send" id="cbSend">➤</button>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+<script src="/assets/js/explore-data.js"></script>
+<script src="/assets/js/explore.js"></script>
+<script src="/assets/js/chatbot.js"></script>
+</body>
+</html>

@@ -1,0 +1,544 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <title>VoyageIQ — Admin Panel</title>
+  <link rel="stylesheet" href="/assets/css/main.css"/>
+  <style>
+    body{background:#0c1a2e;font-family:'DM Sans',system-ui,sans-serif}
+    .admin-layout{display:flex;min-height:100vh}
+    /* Sidebar */
+    .sidebar{width:240px;background:#0e2040;border-right:1px solid rgba(255,255,255,0.08);display:flex;flex-direction:column;position:fixed;height:100vh;z-index:100}
+    .sb-logo{padding:24px 20px 16px;border-bottom:1px solid rgba(255,255,255,0.08)}
+    .sb-logo-text{font-size:22px;font-weight:700;color:#fff;font-family:'Playfair Display',serif}
+    .sb-logo-text span{color:#f97316}
+    .sb-role{font-size:11px;color:rgba(255,255,255,0.4);margin-top:3px;letter-spacing:.06em;text-transform:uppercase}
+    .sb-nav{flex:1;padding:16px 0;overflow-y:auto}
+    .sb-item{display:flex;align-items:center;gap:12px;padding:11px 20px;color:rgba(255,255,255,0.6);cursor:pointer;transition:all .2s;font-size:14px;font-weight:500;border:none;background:none;width:100%;text-align:left}
+    .sb-item:hover{background:rgba(255,255,255,0.06);color:#fff}
+    .sb-item.active{background:rgba(249,115,22,0.15);color:#f97316;border-right:3px solid #f97316}
+    .sb-item .sb-icon{font-size:18px;width:24px;text-align:center;flex-shrink:0}
+    .sb-footer{padding:16px 20px;border-top:1px solid rgba(255,255,255,0.08)}
+    .sb-user{font-size:13px;color:rgba(255,255,255,0.6);margin-bottom:10px}
+    .sb-logout{width:100%;padding:8px;background:rgba(220,38,38,0.15);border:1px solid rgba(220,38,38,0.3);color:#ef4444;border-radius:8px;cursor:pointer;font-size:13px;transition:all .2s}
+    .sb-logout:hover{background:rgba(220,38,38,0.3)}
+    /* Main */
+    .admin-main{margin-left:240px;flex:1;padding:28px 32px;overflow-y:auto}
+    .page-title{font-size:24px;font-weight:700;color:#fff;margin-bottom:4px}
+    .page-sub{font-size:14px;color:rgba(255,255,255,0.45);margin-bottom:28px}
+    /* Stat cards */
+    .stats-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:16px;margin-bottom:32px}
+    .stat-card{background:#0e2040;border:1px solid rgba(255,255,255,0.08);border-radius:12px;padding:20px;transition:border-color .2s}
+    .stat-card:hover{border-color:rgba(249,115,22,0.4)}
+    .stat-icon{font-size:26px;margin-bottom:12px}
+    .stat-num{font-size:30px;font-weight:700;color:#fff;margin-bottom:4px}
+    .stat-label{font-size:12px;color:rgba(255,255,255,0.45);text-transform:uppercase;letter-spacing:.06em}
+    /* Tabs */
+    .tab-bar{display:flex;gap:8px;margin-bottom:20px;flex-wrap:wrap}
+    .tab-btn{padding:8px 18px;border:1px solid rgba(255,255,255,0.12);border-radius:20px;color:rgba(255,255,255,0.5);background:none;cursor:pointer;font-size:13px;font-weight:500;transition:all .2s}
+    .tab-btn.active{background:#f97316;border-color:#f97316;color:#fff}
+    /* Table */
+    .admin-table-wrap{background:#0e2040;border:1px solid rgba(255,255,255,0.08);border-radius:12px;overflow:hidden}
+    .admin-table{width:100%;border-collapse:collapse;font-size:13px}
+    .admin-table th{background:#0a1a30;color:rgba(255,255,255,0.5);padding:12px 16px;text-align:left;font-weight:600;font-size:11px;text-transform:uppercase;letter-spacing:.06em;border-bottom:1px solid rgba(255,255,255,0.06)}
+    .admin-table td{padding:12px 16px;color:rgba(255,255,255,0.75);border-bottom:1px solid rgba(255,255,255,0.05)}
+    .admin-table tr:last-child td{border-bottom:none}
+    .admin-table tr:hover td{background:rgba(255,255,255,0.03)}
+    /* Badges */
+    .badge-status{padding:3px 10px;border-radius:20px;font-size:11px;font-weight:700}
+    .bs-confirmed{background:rgba(5,150,105,.2);color:#34d399}
+    .bs-cancelled{background:rgba(220,38,38,.2);color:#f87171}
+    .bs-pending{background:rgba(217,119,6,.2);color:#fbbf24}
+    .bs-admin{background:rgba(249,115,22,.2);color:#fb923c}
+    .bs-user{background:rgba(100,116,139,.2);color:#94a3b8}
+    /* Action buttons */
+    .act-btn{padding:4px 12px;border-radius:6px;font-size:12px;font-weight:600;cursor:pointer;border:none;transition:all .2s}
+    .act-danger{background:rgba(220,38,38,.15);color:#f87171;border:1px solid rgba(220,38,38,.3)}
+    .act-danger:hover{background:rgba(220,38,38,.3)}
+    .act-primary{background:rgba(249,115,22,.15);color:#fb923c;border:1px solid rgba(249,115,22,.3)}
+    .act-primary:hover{background:rgba(249,115,22,.3)}
+    .act-success{background:rgba(5,150,105,.15);color:#34d399;border:1px solid rgba(5,150,105,.3)}
+    /* Section */
+    .admin-section{display:none}
+    .admin-section.active{display:block}
+    /* Form */
+    .admin-form{background:#0e2040;border:1px solid rgba(255,255,255,0.08);border-radius:12px;padding:24px;margin-bottom:20px}
+    .admin-form h3{color:#fff;font-size:16px;margin-bottom:16px}
+    .form-row-admin{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:14px;margin-bottom:16px}
+    .form-row-admin label{font-size:11px;color:rgba(255,255,255,.4);letter-spacing:.05em;text-transform:uppercase;display:block;margin-bottom:5px}
+    .form-row-admin input,.form-row-admin select{width:100%;padding:9px 12px;background:#0a1a30;border:1px solid rgba(255,255,255,.12);border-radius:8px;color:#fff;font-size:13px;outline:none}
+    .form-row-admin input:focus,.form-row-admin select:focus{border-color:#f97316}
+    .btn-admin-save{padding:10px 24px;background:#f97316;color:#fff;border:none;border-radius:8px;font-size:14px;font-weight:600;cursor:pointer}
+    /* Chart bar */
+    .mini-bar{display:flex;gap:3px;align-items:flex-end;height:40px}
+    .mini-bar-item{flex:1;background:#f97316;border-radius:2px;opacity:.7;transition:opacity .2s}
+    .mini-bar-item:hover{opacity:1}
+    /* Auth gate */
+    .admin-auth{display:flex;align-items:center;justify-content:center;min-height:100vh;background:#0c1a2e}
+    .auth-box{background:#0e2040;border:1px solid rgba(255,255,255,0.08);border-radius:16px;padding:48px 40px;width:380px;text-align:center}
+    .auth-box h2{color:#fff;font-size:22px;margin-bottom:6px}
+    .auth-box p{color:rgba(255,255,255,.4);font-size:14px;margin-bottom:28px}
+    .auth-field{margin-bottom:16px;text-align:left}
+    .auth-field label{font-size:11px;color:rgba(255,255,255,.4);display:block;margin-bottom:6px;text-transform:uppercase;letter-spacing:.05em}
+    .auth-field input{width:100%;padding:11px 14px;background:#0a1a30;border:1px solid rgba(255,255,255,.12);border-radius:8px;color:#fff;font-size:14px;outline:none;box-sizing:border-box}
+    .auth-field input:focus{border-color:#f97316}
+    .btn-admin-login{width:100%;padding:12px;background:#f97316;color:#fff;border:none;border-radius:8px;font-size:15px;font-weight:700;cursor:pointer;margin-top:8px}
+    .auth-msg{font-size:13px;padding:10px;border-radius:8px;margin-bottom:12px}
+    .auth-err{background:rgba(220,38,38,.15);color:#f87171;border:1px solid rgba(220,38,38,.3)}
+    .hidden{display:none!important}
+    @media(max-width:768px){.sidebar{width:100%;height:auto;position:relative}.admin-main{margin-left:0}}
+  </style>
+</head>
+<body>
+
+<!-- AUTH GATE -->
+<div id="adminAuthGate" class="admin-auth">
+  <div class="auth-box">
+    <div style="font-size:48px;margin-bottom:16px">🔐</div>
+    <h2>Admin Login</h2>
+    <p>VoyageIQ Admin Panel — restricted access</p>
+    <div class="auth-msg auth-err hidden" id="adminLoginMsg"></div>
+    <div class="auth-field"><label>Email</label><input type="email" id="adminEmail" placeholder="admin@voyageiq.com"/></div>
+    <div class="auth-field"><label>Password</label><input type="password" id="adminPass" placeholder="••••••••"/></div>
+    <button class="btn-admin-login" id="adminLoginBtn">Sign In as Admin</button>
+    <p style="margin-top:20px;font-size:13px;color:rgba(255,255,255,.3)"><a href="/" style="color:rgba(255,255,255,.4)">← Back to VoyageIQ</a></p>
+  </div>
+</div>
+
+<!-- ADMIN PANEL -->
+<div id="adminPanel" class="admin-layout hidden">
+
+  <!-- Sidebar -->
+  <nav class="sidebar">
+    <div class="sb-logo">
+      <div class="sb-logo-text">Voyage<span>IQ</span></div>
+      <div class="sb-role">Admin Panel</div>
+    </div>
+    <div class="sb-nav">
+      <button class="sb-item active" data-section="dashboard"><span class="sb-icon">📊</span>Dashboard</button>
+      <button class="sb-item" data-section="users"><span class="sb-icon">👥</span>Users</button>
+      <button class="sb-item" data-section="hotelBookings"><span class="sb-icon">🏨</span>Hotel Bookings</button>
+      <button class="sb-item" data-section="travelBookings"><span class="sb-icon">🚌</span>Travel Bookings</button>
+      <button class="sb-item" data-section="offers"><span class="sb-icon">🎟️</span>Offers & Coupons</button>
+      <button class="sb-item" data-section="listings"><span class="sb-icon">🏠</span>Listings</button>
+    </div>
+    <div class="sb-footer">
+      <div class="sb-user" id="sbUserName"></div>
+      <button class="sb-logout" id="adminLogoutBtn">Sign Out</button>
+    </div>
+  </nav>
+
+  <!-- Main Content -->
+  <main class="admin-main">
+
+    <!-- DASHBOARD -->
+    <div class="admin-section active" id="secDashboard">
+      <div class="page-title">📊 Dashboard</div>
+      <div class="page-sub">Welcome back, Admin. Here's what's happening on VoyageIQ.</div>
+      <div class="stats-grid" id="statsGrid">
+        <div class="stat-card"><div class="stat-icon">⏳</div><div class="stat-num">…</div><div class="stat-label">Loading</div></div>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-bottom:24px">
+        <div class="admin-table-wrap" style="padding:20px">
+          <div style="color:#fff;font-weight:600;margin-bottom:14px;font-size:14px">🚌 Recent Travel Bookings</div>
+          <div id="recentTravelList" style="color:rgba(255,255,255,.5);font-size:13px">Loading…</div>
+        </div>
+        <div class="admin-table-wrap" style="padding:20px">
+          <div style="color:#fff;font-weight:600;margin-bottom:14px;font-size:14px">🏨 Recent Hotel Bookings</div>
+          <div id="recentHotelList" style="color:rgba(255,255,255,.5);font-size:13px">Loading…</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- USERS -->
+    <div class="admin-section" id="secUsers">
+      <div class="page-title">👥 Users</div>
+      <div class="page-sub">Manage all registered users</div>
+      <div class="admin-table-wrap">
+        <table class="admin-table">
+          <thead><tr><th>#</th><th>Name</th><th>Email</th><th>Role</th><th>Joined</th><th>Actions</th></tr></thead>
+          <tbody id="usersTableBody"><tr><td colspan="6" style="text-align:center;padding:30px;color:rgba(255,255,255,.3)">Loading…</td></tr></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- HOTEL BOOKINGS -->
+    <div class="admin-section" id="secHotelBookings">
+      <div class="page-title">🏨 Hotel Bookings</div>
+      <div class="page-sub">All customer hotel reservations</div>
+      <div class="admin-table-wrap">
+        <table class="admin-table">
+          <thead><tr><th>#</th><th>Guest</th><th>Property</th><th>Check-in</th><th>Check-out</th><th>Total</th><th>Status</th></tr></thead>
+          <tbody id="hotelTableBody"><tr><td colspan="7" style="text-align:center;padding:30px;color:rgba(255,255,255,.3)">Loading…</td></tr></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- TRAVEL BOOKINGS -->
+    <div class="admin-section" id="secTravelBookings">
+      <div class="page-title">🚌 Travel Bookings</div>
+      <div class="page-sub">All bus, train and flight bookings</div>
+      <div class="tab-bar">
+        <button class="tab-btn active" data-ttype="all">All</button>
+        <button class="tab-btn" data-ttype="bus">🚌 Bus</button>
+        <button class="tab-btn" data-ttype="train">🚆 Train</button>
+        <button class="tab-btn" data-ttype="flight">✈️ Flight</button>
+      </div>
+      <div class="admin-table-wrap">
+        <table class="admin-table">
+          <thead><tr><th>#</th><th>Ref</th><th>Type</th><th>Route</th><th>Date</th><th>Seats</th><th>Passengers</th><th>Amount</th><th>Status</th><th>Action</th></tr></thead>
+          <tbody id="travelTableBody"><tr><td colspan="10" style="text-align:center;padding:30px;color:rgba(255,255,255,.3)">Loading…</td></tr></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- OFFERS -->
+    <div class="admin-section" id="secOffers">
+      <div class="page-title">🎟️ Offers & Coupons</div>
+      <div class="page-sub">Create and manage discount codes for travellers</div>
+      <div class="admin-form">
+        <h3>➕ Create New Offer</h3>
+        <div class="form-row-admin">
+          <div><label>Coupon Code</label><input type="text" id="ofCode" placeholder="SAVE10" style="text-transform:uppercase"/></div>
+          <div><label>Description</label><input type="text" id="ofDesc" placeholder="10% off all bookings"/></div>
+          <div><label>Discount Type</label><select id="ofType"><option value="percent">Percentage (%)</option><option value="flat">Flat Amount ($)</option></select></div>
+          <div><label>Discount Value</label><input type="number" id="ofValue" placeholder="10"/></div>
+          <div><label>Min. Amount ($)</label><input type="number" id="ofMin" placeholder="0"/></div>
+          <div><label>Max Uses</label><input type="number" id="ofMax" placeholder="100"/></div>
+          <div><label>Valid Until</label><input type="date" id="ofDate"/></div>
+          <div><label>Applies To</label><select id="ofApplies"><option value="all">All</option><option value="bus">Bus</option><option value="train">Train</option><option value="flight">Flight</option></select></div>
+        </div>
+        <button class="btn-admin-save" id="saveOffer">Create Offer</button>
+      </div>
+      <div class="admin-table-wrap">
+        <table class="admin-table">
+          <thead><tr><th>Code</th><th>Description</th><th>Discount</th><th>Uses</th><th>Valid Until</th><th>Applies To</th><th>Status</th><th>Action</th></tr></thead>
+          <tbody id="offersTableBody"><tr><td colspan="8" style="text-align:center;padding:30px;color:rgba(255,255,255,.3)">Loading…</td></tr></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- LISTINGS -->
+    <div class="admin-section" id="secListings">
+      <div class="page-title">🏠 Listings</div>
+      <div class="page-sub">All hotel and property listings in the database</div>
+      <div class="admin-table-wrap">
+        <table class="admin-table">
+          <thead><tr><th>#</th><th>Property</th><th>Type</th><th>Location</th><th>Price/Night</th><th>Rating</th><th>Verified</th></tr></thead>
+          <tbody id="listingsTableBody"><tr><td colspan="7" style="text-align:center;padding:30px;color:rgba(255,255,255,.3)">Loading…</td></tr></tbody>
+        </table>
+      </div>
+    </div>
+
+  </main>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+<script>
+var adminToken = null;
+var allTravelBookings = [];
+
+function showToast(msg, type) {
+  var $t = $('#toast');
+  $t.text(msg).removeClass('success error').addClass(type||'').addClass('show');
+  setTimeout(function(){ $t.removeClass('show'); }, 2800);
+}
+
+function fmtDate(iso) {
+  if (!iso) return '—';
+  return new Date(iso).toLocaleDateString('en-US', { month:'short', day:'numeric', year:'numeric' });
+}
+
+/* ── Admin Login ── */
+$('#adminLoginBtn').on('click', doAdminLogin);
+$('#adminEmail, #adminPass').on('keypress', function(e){ if(e.key==='Enter') doAdminLogin(); });
+
+async function doAdminLogin() {
+  var email = $('#adminEmail').val().trim();
+  var pass  = $('#adminPass').val();
+  $('#adminLoginMsg').addClass('hidden').text('');
+  if (!email || !pass) { showMsg('Please enter email and password'); return; }
+  $('#adminLoginBtn').text('Signing in…').prop('disabled', true);
+  try {
+    var res  = await fetch('/api/auth/login', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ email, password: pass }) });
+    var data = await res.json();
+    if (data.error) { showMsg(data.error); return; }
+    if (data.user.role !== 'admin') { showMsg('Access denied — admin account required'); return; }
+    adminToken = data.token;
+    $('#sbUserName').text(data.user.name || data.user.email);
+    $('#adminAuthGate').addClass('hidden');
+    $('#adminPanel').removeClass('hidden');
+    loadDashboard();
+  } catch(e) {
+    showMsg('Server error — is the server running?');
+  } finally {
+    $('#adminLoginBtn').text('Sign In as Admin').prop('disabled', false);
+  }
+}
+
+function showMsg(msg) {
+  $('#adminLoginMsg').text(msg).removeClass('hidden');
+  $('#adminLoginBtn').text('Sign In as Admin').prop('disabled', false);
+}
+
+/* ── Logout ── */
+$('#adminLogoutBtn').on('click', function(){
+  adminToken = null;
+  $('#adminPanel').addClass('hidden');
+  $('#adminAuthGate').removeClass('hidden');
+  $('#adminEmail').val(''); $('#adminPass').val('');
+});
+
+/* ── Nav ── */
+$('.sb-item').on('click', function(){
+  $('.sb-item').removeClass('active'); $(this).addClass('active');
+  var sec = $(this).data('section');
+  $('.admin-section').removeClass('active');
+  $('#sec'+sec.charAt(0).toUpperCase()+sec.slice(1)).addClass('active');
+  if (sec==='dashboard') loadDashboard();
+  else if (sec==='users') loadUsers();
+  else if (sec==='hotelBookings') loadHotelBookings();
+  else if (sec==='travelBookings') loadTravelBookings();
+  else if (sec==='offers') loadOffers();
+  else if (sec==='listings') loadListings();
+});
+
+/* ── Travel booking type filter ── */
+$(document).on('click','.tab-btn[data-ttype]', function(){
+  $('.tab-btn[data-ttype]').removeClass('active'); $(this).addClass('active');
+  var t = $(this).data('ttype');
+  renderTravelTable(t==='all' ? allTravelBookings : allTravelBookings.filter(function(b){return b.transportType===t;}));
+});
+
+function authHeader() { return { 'Authorization': 'Bearer '+adminToken }; }
+
+/* ════════ DASHBOARD ════════ */
+async function loadDashboard() {
+  var res  = await fetch('/api/admin/stats', { headers: authHeader() });
+  var data = await res.json();
+  if (data.error) { showToast(data.error,'error'); return; }
+  var s = data.stats;
+  $('#statsGrid').html(
+    statCard('👥', s.totalUsers, 'Total Users') +
+    statCard('🏨', s.totalHotelBookings, 'Hotel Bookings') +
+    statCard('🚌', s.totalTravelBookings, 'Travel Bookings') +
+    statCard('🏠', s.totalListings, 'Listings') +
+    statCard('💰', '$'+Math.round(s.hotelRevenue), 'Hotel Revenue') +
+    statCard('💳', '$'+Math.round(s.travelRevenue), 'Travel Revenue')
+  );
+  // Recent travel
+  var rt = data.recentTravel.map(function(b,i){
+    var icon={bus:'🚌',train:'🚆',flight:'✈️'}[b.transportType]||'🎫';
+    return '<div style="display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid rgba(255,255,255,.05)">'+
+      '<span>'+icon+' '+b.from+' → '+b.to+'</span>'+
+      '<span style="color:#f97316">$'+Math.round(b.price||0)+'</span></div>';
+  }).join('') || '<div style="color:rgba(255,255,255,.3)">No bookings yet</div>';
+  $('#recentTravelList').html(rt);
+  // Recent hotel
+  var rh = data.recentHotel.map(function(b){
+    var name = b.listing ? (b.listing.name||'Property') : 'Property';
+    return '<div style="display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid rgba(255,255,255,.05)">'+
+      '<span>🏨 '+name+'</span>'+
+      '<span style="color:#f97316">$'+(b.pricing&&b.pricing.total?b.pricing.total:0)+'</span></div>';
+  }).join('') || '<div style="color:rgba(255,255,255,.3)">No bookings yet</div>';
+  $('#recentHotelList').html(rh);
+}
+
+function statCard(icon, num, label) {
+  return '<div class="stat-card"><div class="stat-icon">'+icon+'</div><div class="stat-num">'+num+'</div><div class="stat-label">'+label+'</div></div>';
+}
+
+/* ════════ USERS ════════ */
+async function loadUsers() {
+  var res  = await fetch('/api/admin/users', { headers: authHeader() });
+  var data = await res.json();
+  if (data.error) { showToast(data.error,'error'); return; }
+  if (!data.users.length) {
+    $('#usersTableBody').html('<tr><td colspan="6" style="text-align:center;padding:30px;color:rgba(255,255,255,.3)">No users found</td></tr>');
+    return;
+  }
+  var html = data.users.map(function(u, i){
+    var roleBadge = u.role==='admin'
+      ? '<span class="badge-status bs-admin">Admin</span>'
+      : '<span class="badge-status bs-user">User</span>';
+    var roleToggle = u.role==='admin'
+      ? '<button class="act-btn act-primary" data-uid="'+u._id+'" data-role="user">Make User</button>'
+      : '<button class="act-btn act-success" data-uid="'+u._id+'" data-role="admin">Make Admin</button>';
+    return '<tr>'+
+      '<td>'+(i+1)+'</td>'+
+      '<td>'+u.name+'</td>'+
+      '<td style="color:rgba(255,255,255,.5)">'+u.email+'</td>'+
+      '<td>'+roleBadge+'</td>'+
+      '<td style="color:rgba(255,255,255,.4)">'+fmtDate(u.createdAt)+'</td>'+
+      '<td style="display:flex;gap:6px;padding:10px 16px">'+roleToggle+
+        '<button class="act-btn act-danger" data-del-uid="'+u._id+'">Delete</button>'+
+      '</td>'+
+    '</tr>';
+  }).join('');
+  $('#usersTableBody').html(html);
+}
+
+$(document).on('click','[data-uid][data-role]', async function(){
+  var uid=$(this).data('uid'); var role=$(this).data('role');
+  await fetch('/api/admin/users/'+uid+'/role',{ method:'PATCH', headers:{...authHeader(),'Content-Type':'application/json'}, body:JSON.stringify({role}) });
+  showToast('Role updated','success'); loadUsers();
+});
+
+$(document).on('click','[data-del-uid]', async function(){
+  if(!confirm('Delete this user?')) return;
+  var uid=$(this).data('del-uid');
+  await fetch('/api/admin/users/'+uid,{ method:'DELETE', headers:authHeader() });
+  showToast('User deleted'); loadUsers();
+});
+
+/* ════════ HOTEL BOOKINGS ════════ */
+async function loadHotelBookings() {
+  var res  = await fetch('/api/admin/hotel-bookings', { headers: authHeader() });
+  var data = await res.json();
+  if (data.error) { showToast(data.error,'error'); return; }
+  if (!data.bookings.length) {
+    $('#hotelTableBody').html('<tr><td colspan="7" style="text-align:center;padding:30px;color:rgba(255,255,255,.3)">No hotel bookings yet</td></tr>');
+    return;
+  }
+  var html = data.bookings.map(function(b, i){
+    var guest = b.guest ? (b.guest.name||b.guest.email) : (b.guestName||'Guest');
+    var prop  = b.listing ? (b.listing.name||'Property') : 'Property';
+    var statusClass = {confirmed:'bs-confirmed',cancelled:'bs-cancelled',pending:'bs-pending'}[b.status]||'bs-pending';
+    return '<tr>'+
+      '<td>'+(i+1)+'</td>'+
+      '<td>'+guest+'</td>'+
+      '<td>'+prop+'</td>'+
+      '<td>'+fmtDate(b.checkin)+'</td>'+
+      '<td>'+fmtDate(b.checkout)+'</td>'+
+      '<td style="color:#f97316">$'+(b.pricing&&b.pricing.total?b.pricing.total:0)+'</td>'+
+      '<td><span class="badge-status '+statusClass+'">'+b.status+'</span></td>'+
+    '</tr>';
+  }).join('');
+  $('#hotelTableBody').html(html);
+}
+
+/* ════════ TRAVEL BOOKINGS ════════ */
+async function loadTravelBookings() {
+  var res  = await fetch('/api/admin/travel-bookings', { headers: authHeader() });
+  var data = await res.json();
+  if (data.error) { showToast(data.error,'error'); return; }
+  allTravelBookings = data.bookings;
+  renderTravelTable(allTravelBookings);
+}
+
+function renderTravelTable(bookings) {
+  if (!bookings.length) {
+    $('#travelTableBody').html('<tr><td colspan="10" style="text-align:center;padding:30px;color:rgba(255,255,255,.3)">No bookings found</td></tr>');
+    return;
+  }
+  var icons={bus:'🚌',train:'🚆',flight:'✈️'};
+  var html = bookings.map(function(b, i){
+    var statusClass = {confirmed:'bs-confirmed',cancelled:'bs-cancelled'}[b.status]||'bs-confirmed';
+    var passengerNames = (b.passengerDetails||[]).map(function(p){return p.firstName+' '+p.lastName;}).join(', ') || (b.passengers+' pax');
+    return '<tr>'+
+      '<td>'+(i+1)+'</td>'+
+      '<td style="font-family:monospace;font-size:11px;color:#f97316">'+(b.refCode||'—')+'</td>'+
+      '<td>'+(icons[b.transportType]||'🎫')+' '+b.transportType+'</td>'+
+      '<td><strong style="color:#fff">'+b.from+'</strong> → '+b.to+'</td>'+
+      '<td>'+fmtDate(b.date)+'</td>'+
+      '<td>'+(b.seats&&b.seats.length?b.seats.join(', '):'—')+'</td>'+
+      '<td style="color:rgba(255,255,255,.6)">'+passengerNames+'</td>'+
+      '<td style="color:#f97316">$'+Math.round(b.price||0)+'</td>'+
+      '<td><span class="badge-status '+statusClass+'">'+b.status+'</span></td>'+
+      '<td>'+
+        (b.status==='confirmed'
+          ? '<button class="act-btn act-danger" data-tbid="'+b._id+'">Cancel</button>'
+          : '<span style="color:rgba(255,255,255,.3)">—</span>')+
+      '</td>'+
+    '</tr>';
+  }).join('');
+  $('#travelTableBody').html(html);
+}
+
+$(document).on('click','[data-tbid]', async function(){
+  if(!confirm('Cancel this booking?')) return;
+  var bid=$(this).data('tbid');
+  await fetch('/api/admin/travel-bookings/'+bid+'/status',{ method:'PATCH', headers:{...authHeader(),'Content-Type':'application/json'}, body:JSON.stringify({status:'cancelled'}) });
+  showToast('Booking cancelled'); loadTravelBookings();
+});
+
+/* ════════ OFFERS ════════ */
+async function loadOffers() {
+  var res  = await fetch('/api/admin/offers', { headers: authHeader() });
+  var data = await res.json();
+  if (data.error) { showToast(data.error,'error'); return; }
+  if (!data.offers.length) {
+    $('#offersTableBody').html('<tr><td colspan="8" style="text-align:center;padding:30px;color:rgba(255,255,255,.3)">No offers yet. Create one above!</td></tr>');
+    return;
+  }
+  var html = data.offers.map(function(o){
+    return '<tr>'+
+      '<td style="font-weight:700;color:#f97316;font-family:monospace">'+o.code+'</td>'+
+      '<td>'+o.description+'</td>'+
+      '<td>'+(o.discountType==='percent'?o.discountValue+'%':'$'+o.discountValue)+'</td>'+
+      '<td>'+o.usedCount+' / '+o.maxUses+'</td>'+
+      '<td>'+fmtDate(o.validUntil)+'</td>'+
+      '<td>'+o.appliesTo+'</td>'+
+      '<td><span class="badge-status '+(o.isActive?'bs-confirmed':'bs-cancelled')+'">'+(o.isActive?'Active':'Inactive')+'</span></td>'+
+      '<td><button class="act-btn act-danger" data-del-offer="'+o._id+'">Delete</button></td>'+
+    '</tr>';
+  }).join('');
+  $('#offersTableBody').html(html);
+}
+
+$('#saveOffer').on('click', async function(){
+  var payload = {
+    code:          $('#ofCode').val().trim().toUpperCase(),
+    description:   $('#ofDesc').val().trim(),
+    discountType:  $('#ofType').val(),
+    discountValue: parseFloat($('#ofValue').val()),
+    minAmount:     parseFloat($('#ofMin').val()||0),
+    maxUses:       parseInt($('#ofMax').val()||100),
+    validUntil:    $('#ofDate').val(),
+    appliesTo:     $('#ofApplies').val(),
+  };
+  if (!payload.code||!payload.discountValue){showToast('Enter code and discount value','error');return;}
+  var res = await fetch('/api/admin/offers',{ method:'POST', headers:{...authHeader(),'Content-Type':'application/json'}, body:JSON.stringify(payload) });
+  var data = await res.json();
+  if (data.error){showToast(data.error,'error');return;}
+  showToast('Offer created!','success'); loadOffers();
+  $('#ofCode,#ofDesc,#ofValue,#ofMin,#ofMax,#ofDate').val('');
+});
+
+$(document).on('click','[data-del-offer]', async function(){
+  if(!confirm('Delete this offer?')) return;
+  var id=$(this).data('del-offer');
+  await fetch('/api/admin/offers/'+id,{ method:'DELETE', headers:authHeader() });
+  showToast('Offer deleted'); loadOffers();
+});
+
+/* ════════ LISTINGS ════════ */
+async function loadListings() {
+  var res  = await fetch('/api/listings', { headers: authHeader() });
+  var data = await res.json();
+  var listings = Array.isArray(data) ? data : [];
+  if (!listings.length) {
+    $('#listingsTableBody').html('<tr><td colspan="7" style="text-align:center;padding:30px;color:rgba(255,255,255,.3)">No listings found. Run npm run seed</td></tr>');
+    return;
+  }
+  var html = listings.map(function(l, i){
+    var loc = typeof l.location==='string' ? l.location : (l.location ? ((l.location.city||'')+(l.location.country?', '+l.location.country:'')) : '—');
+    var pn  = l.price && typeof l.price==='object' ? l.price.per_night : (l.price||0);
+    return '<tr>'+
+      '<td>'+(i+1)+'</td>'+
+      '<td style="color:#fff">'+( l.name||l.title||'—')+'</td>'+
+      '<td>'+( l.type||'—')+'</td>'+
+      '<td style="color:rgba(255,255,255,.5)">'+loc+'</td>'+
+      '<td style="color:#f97316">$'+pn+'</td>'+
+      '<td>'+(l.rating&&l.rating.score?'★ '+l.rating.score:'—')+'</td>'+
+      '<td>'+(l.verified?'<span class="badge-status bs-confirmed">✓ Yes</span>':'<span style="color:rgba(255,255,255,.3)">No</span>')+'</td>'+
+    '</tr>';
+  }).join('');
+  $('#listingsTableBody').html(html);
+}
+</script>
+</body>
+</html>

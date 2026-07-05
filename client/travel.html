@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <title>VoyageIQ — Travel System</title>
+  <link rel="stylesheet" href="/assets/css/main.css"/>
+  <link rel="stylesheet" href="/assets/css/explore.css"/>
+  <link rel="stylesheet" href="/assets/css/travel.css"/>
+</head>
+<body>
+
+<header class="header">
+  <div class="container">
+    <div class="header-inner">
+      <a href="/" class="logo">Voyage<span>IQ</span></a>
+      <ul class="nav-links">
+        <li><a href="/">🌍 Explore</a></li>
+        <li><a href="/travel.html" class="active">🚌 Travel</a></li>
+        <li><a href="/bus-features.html">🎯 Bus Features</a></li><li><a href="/dashboard.html">📋 My Bookings</a></li><li><a href="/admin.html">⚙️ Admin</a></li>
+        <li><span id="userArea"></span></li>
+      </ul>
+    </div>
+  </div>
+</header>
+
+<section class="hero hero-travel">
+  <div class="container">
+    <p class="hero-eyebrow">✦ Bus &nbsp;·&nbsp; Train &nbsp;·&nbsp; Flight</p>
+    <h1>Travel Smarter.<br><em>Book Faster.</em></h1>
+    <p>Choose your transport, pick your route, select a seat — done.</p>
+    <!-- Travel Step Indicators -->
+    <div class="hero-steps">
+      <div class="step active" id="ts1"><span>1</span> Transport</div>
+      <div class="step-arrow">→</div>
+      <div class="step" id="ts2"><span>2</span> Route</div>
+      <div class="step-arrow">→</div>
+      <div class="step" id="ts3"><span>3</span> Seat</div>
+      <div class="step-arrow">→</div>
+      <div class="step" id="ts4"><span>4</span> Details</div>
+      <div class="step-arrow">→</div>
+      <div class="step" id="ts5"><span>5</span> Payment</div>
+    </div>
+  </div>
+</section>
+
+<main class="container travel-main">
+
+  <!-- ═══ STEP 1: CHOOSE TRANSPORT ═══ -->
+  <div id="tStep1">
+    <div class="section-label">🚀 How would you like to travel?</div>
+    <div class="transport-grid">
+
+      <div class="transport-card" data-type="bus">
+        <div class="tc-icon">🚌</div>
+        <div class="tc-name">Bus</div>
+        <div class="tc-desc">Affordable inter-city routes</div>
+        <div class="tc-features">
+          <span>💰 From $5</span>
+          <span>⏱ Flexible times</span>
+          <span>🛄 Luggage included</span>
+        </div>
+        <button class="tc-select">Choose Bus →</button>
+      </div>
+
+      <div class="transport-card" data-type="train">
+        <div class="tc-icon">🚆</div>
+        <div class="tc-name">Train</div>
+        <div class="tc-desc">Comfortable & scenic journeys</div>
+        <div class="tc-features">
+          <span>🪑 Recliner seats</span>
+          <span>🍔 Dining car</span>
+          <span>⚡ High speed</span>
+        </div>
+        <button class="tc-select">Choose Train →</button>
+      </div>
+
+      <div class="transport-card featured" data-type="flight">
+        <div class="tc-badge">Most Popular</div>
+        <div class="tc-icon">✈️</div>
+        <div class="tc-name">Flight</div>
+        <div class="tc-desc">Fastest way to your destination</div>
+        <div class="tc-features">
+          <span>⚡ Fastest option</span>
+          <span>🌍 International</span>
+          <span>🍽️ Meals available</span>
+        </div>
+        <button class="tc-select">Choose Flight →</button>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ═══ STEP 2: ROUTE SELECTION ═══ -->
+  <div id="tStep2" class="hidden">
+    <div class="breadcrumb">
+      <button class="back-btn" id="tBack1">← Change Transport</button>
+      <span class="bc-sep">›</span>
+      <span id="tBreadType"></span>
+    </div>
+    <div class="section-label" id="tStep2Label">🗺️ Where are you going?</div>
+
+    <div class="route-form">
+      <div class="route-row">
+        <div class="field-group">
+          <label>📍 From (Origin)</label>
+          <input type="text" id="tFrom" placeholder="e.g. New York, Paris, Tokyo…" autocomplete="off"/>
+          <div class="field-suggestions hidden" id="fromSuggestions"></div>
+        </div>
+        <div class="route-swap" id="swapRoute" title="Swap">⇄</div>
+        <div class="field-group">
+          <label>📍 To (Destination)</label>
+          <input type="text" id="tTo" placeholder="e.g. Miami, Lyon, Osaka…" autocomplete="off"/>
+          <div class="field-suggestions hidden" id="toSuggestions"></div>
+        </div>
+      </div>
+      <div class="route-row">
+        <div class="field-group">
+          <label>📅 Travel Date</label>
+          <input type="date" id="tDate"/>
+        </div>
+        <div class="field-group">
+          <label>👥 Passengers</label>
+          <select id="tPassengers">
+            <option value="1">1 Passenger</option>
+            <option value="2" selected>2 Passengers</option>
+            <option value="3">3 Passengers</option>
+            <option value="4">4 Passengers</option>
+            <option value="5">5 Passengers</option>
+          </select>
+        </div>
+        <div class="field-group">
+          <label>🎫 Travel Class</label>
+          <select id="tClass">
+            <option value="economy">Economy</option>
+            <option value="business">Business</option>
+            <option value="first">First Class</option>
+          </select>
+        </div>
+      </div>
+      <div class="route-actions">
+        <button class="btn-primary btn-large" id="tSearchRoute">🔍 Search Routes</button>
+      </div>
+    </div>
+
+    <!-- Route Results -->
+    <div id="routeResults" class="hidden">
+      <div class="section-label">✅ Available Routes</div>
+      <div id="routeList"></div>
+    </div>
+  </div>
+
+  <!-- ═══ STEP 3: SEAT SELECTION ═══ -->
+  <div id="tStep3" class="hidden">
+    <div class="breadcrumb">
+      <button class="back-btn" id="tBack2">← Change Route</button>
+      <span class="bc-sep">›</span>
+      <span id="tBreadRoute"></span>
+    </div>
+    <div class="section-label">💺 Select Your Seat(s)</div>
+    <div class="seat-info-bar">
+      <span class="seat-legend"><span class="seat-demo available"></span> Available</span>
+      <span class="seat-legend"><span class="seat-demo selected"></span> Your Selection</span>
+      <span class="seat-legend"><span class="seat-demo occupied"></span> Taken</span>
+    </div>
+    <div class="seat-map-container">
+      <div class="seat-vehicle-label" id="seatVehicleLabel"></div>
+      <div id="seatMap" class="seat-map"></div>
+    </div>
+    <div class="seat-footer">
+      <div class="seat-summary">
+        Selected: <strong id="selectedSeatsDisplay">None</strong> &nbsp;|&nbsp;
+        <span id="seatCountInfo"></span>
+      </div>
+      <button class="btn-primary" id="tConfirmSeats" disabled>Confirm Seats →</button>
+    </div>
+  </div>
+
+  <!-- ═══ STEP 4: PERSONAL DETAILS ═══ -->
+  <div id="tStep4" class="hidden">
+    <div class="breadcrumb">
+      <button class="back-btn" id="tBack3">← Change Seats</button>
+      <span class="bc-sep">›</span>
+      <span id="tBreadSeats"></span>
+    </div>
+    <div class="section-label">👤 Your Personal Details</div>
+    <div class="details-form" id="passengerForms"></div>
+    <div class="form-actions">
+      <button class="btn-primary btn-large" id="tGoPayment">Proceed to Payment →</button>
+    </div>
+  </div>
+
+  <!-- ═══ STEP 5: PAYMENT ═══ -->
+  <div id="tStep5" class="hidden">
+    <div class="breadcrumb">
+      <button class="back-btn" id="tBack4">← Edit Details</button>
+      <span class="bc-sep">›</span>
+      <span>Payment</span>
+    </div>
+    <div class="section-label">💳 Secure Payment</div>
+    <div class="payment-layout">
+      <!-- Order Summary -->
+      <div class="order-summary">
+        <h3>📋 Booking Summary</h3>
+        <div id="orderSummaryContent"></div>
+      </div>
+      <!-- Payment Form -->
+      <div class="payment-form-box">
+        <h3>💳 Card Details</h3>
+        <div class="payment-method-tabs">
+          <button class="pm-tab active" data-pm="card">💳 Card</button>
+          <button class="pm-tab" data-pm="upi">📱 UPI</button>
+          <button class="pm-tab" data-pm="wallet">👛 Wallet</button>
+        </div>
+        <div id="pmCard" class="pm-section">
+          <div class="field-group">
+            <label>Card Number</label>
+            <input type="text" id="cardNum" placeholder="1234 5678 9012 3456" maxlength="19"/>
+          </div>
+          <div class="form-row">
+            <div class="field-group">
+              <label>Expiry Date</label>
+              <input type="text" id="cardExp" placeholder="MM/YY" maxlength="5"/>
+            </div>
+            <div class="field-group">
+              <label>CVV</label>
+              <input type="text" id="cardCvv" placeholder="123" maxlength="3"/>
+            </div>
+          </div>
+          <div class="field-group">
+            <label>Name on Card</label>
+            <input type="text" id="cardName" placeholder="John Smith"/>
+          </div>
+        </div>
+        <div id="pmUpi" class="pm-section hidden">
+          <div class="field-group">
+            <label>UPI ID</label>
+            <input type="text" id="upiId" placeholder="yourname@upi"/>
+          </div>
+        </div>
+        <div id="pmWallet" class="pm-section hidden">
+          <div class="wallet-options">
+            <button class="wallet-opt" data-w="PayPal">🅿️ PayPal</button>
+            <button class="wallet-opt" data-w="Apple Pay">🍎 Apple Pay</button>
+            <button class="wallet-opt" data-w="Google Pay">🔵 Google Pay</button>
+          </div>
+        </div>
+        <div class="coupon-row" style="display:flex;gap:8px;margin-bottom:12px">
+          <input type="text" id="couponInput" placeholder="Coupon code (e.g. SAVE10)" style="flex:1;padding:9px 12px;border:1.5px solid var(--border-strong);border-radius:var(--r-sm);font-size:13px;outline:none;font-family:var(--font-b)"/>
+          <button id="applyCoupon" style="padding:9px 16px;background:var(--success);color:#fff;border:none;border-radius:var(--r-sm);font-size:13px;font-weight:600;cursor:pointer">Apply</button>
+        </div>
+        <div class="secure-badge">🔒 256-bit SSL encrypted &nbsp;·&nbsp; PCI DSS compliant</div>
+        <button class="btn-primary btn-large btn-pay" id="tPay">💳 Pay Now</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══ BOOKING CONFIRMATION ═══ -->
+  <div id="tConfirmation" class="hidden">
+    <div class="confirmation-box">
+      <div class="conf-icon">🎉</div>
+      <h2>Booking Confirmed!</h2>
+      <p id="confSummary"></p>
+      <div class="conf-ref" id="confRef"></div>
+      <div class="conf-actions">
+        <button class="btn-primary" onclick="location.href='/'">🌍 Explore More</button>
+        <button class="btn-secondary" onclick="location.href='/dashboard.html'">📋 My Bookings</button>
+      </div>
+    </div>
+  </div>
+
+</main>
+
+<!-- CHATBOT (same as index) -->
+<div class="chatbot-bubble" id="chatbotBubble">💬</div>
+<div class="chatbot-window hidden" id="chatbotWindow">
+  <div class="cb-header">
+    <div class="cb-avatar">🌍</div>
+    <div><div class="cb-name">Voya — AI Travel Assistant</div><div class="cb-status">● Online</div></div>
+    <button class="cb-close" id="closeChatbot">✕</button>
+  </div>
+  <div class="cb-messages" id="cbMessages">
+    <div class="cb-msg bot"><div class="cb-msg-bubble">👋 Need help booking transport?<br>Ask me anything — I'll guide you step by step! ✈️🚆🚌</div></div>
+  </div>
+  <div class="cb-input-row">
+    <input type="text" class="cb-input" id="cbInput" placeholder="Ask me anything…"/>
+    <button class="cb-send" id="cbSend">➤</button>
+  </div>
+</div>
+
+<footer class="footer">
+  <div class="container">
+    <div class="footer-inner">
+      <div class="footer-brand">Voyage<span>IQ</span></div>
+      <div class="footer-links">
+        <a href="/">Home</a>
+        <a href="/travel.html">Travel System</a>
+        <a href="/dashboard.html">My Bookings</a>
+      </div>
+      <div>© 2026 VoyageIQ · Travel with confidence</div>
+    </div>
+  </div>
+</footer>
+
+<div class="toast" id="toast"></div>
+<script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+<script src="/assets/js/explore-data.js"></script>
+<script src="/assets/js/travel.js"></script>
+<script src="/assets/js/chatbot.js"></script>
+</body>
+</html>
